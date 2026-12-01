@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-ChickenCorner.OrderProcessor-d228399a-289a-4558-bd04-7b1cb9fb743e</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ChickenCorner.Messaging\ChickenCorner.Messaging.csproj" />
+    <ProjectReference Include="..\ChickenCorner.Data\ChickenCorner.Data.csproj" />
+  </ItemGroup>
+</Project>

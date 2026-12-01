@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ChickenCorner.Data/ChickenCorner.Data.csproj" />
+    <Project Path="src/ChickenCorner.Loyalty/ChickenCorner.Loyalty.csproj" />
+    <Project Path="src/ChickenCorner.Messaging/ChickenCorner.Messaging.csproj" />
+    <Project Path="src/ChickenCorner.OrderProcessor/ChickenCorner.OrderProcessor.csproj" />
+    <Project Path="src/ChickenCorner.Web/ChickenCorner.Web.csproj" />
+  </Folder>
+</Solution>

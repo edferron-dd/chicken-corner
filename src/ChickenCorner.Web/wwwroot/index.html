@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chicken Corner — Wings with Logs</title>
+<link rel="icon" href="/img/logo.svg">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/"><img src="/img/logo.svg" alt="" width="52" height="52"><span>Chicken<br>Corner</span></a>
+  <img class="bits" src="/img/dd_logo_n_70x75.png" alt="Datadog Bits" width="35" height="38">
+  <nav>
+    <a href="#/">Menu</a>
+    <a href="#/rewards">Rewards</a>
+    <a href="#/track">Track Order</a>
+  </nav>
+  <div class="right">
+    <span id="who"></span>
+    <a class="btn ghost" id="authLink" href="#/signin">Sign in</a>
+    <a class="btn cta" href="#/cart">Cart <b id="cartCount">0</b></a>
+  </div>
+</header>
+<div id="toast" class="toast" hidden></div>
+<main id="app"></main>
+<footer>
+  <img src="/img/logo.svg" width="36" height="36" alt=""> Chicken Corner is a demo site. No real food, no real payments. Observability by design.
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

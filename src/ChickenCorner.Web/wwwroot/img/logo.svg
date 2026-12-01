@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Chicken Corner logo">
+  <circle cx="60" cy="60" r="58" fill="#632CA6"/>
+  <circle cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 4"/>
+  <!-- chicken wing (drumette + flat) -->
+  <g transform="rotate(-25 60 60)">
+    <path d="M26 66c-9-14 2-34 22-34 8 0 14 3 20 8l26 -2c6 0 8 6 3 9l-18 10c-3 12-12 20-24 20-14 0-23-4-29-11z" fill="#F5A04A" stroke="#7A3E0B" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="86" y="30" width="22" height="7" rx="3.5" fill="#fff" stroke="#7A3E0B" stroke-width="2.5" transform="rotate(32 97 33)"/>
+    <circle cx="106" cy="28" r="5" fill="#fff" stroke="#7A3E0B" stroke-width="2.5"/>
+  </g>
+  <!-- log lines -->
+  <g>
+    <rect x="30" y="74" width="16" height="5" rx="2.5" fill="#fff"/><rect x="50" y="74" width="34" height="5" rx="2.5" fill="#FFBD00"/>
+    <rect x="30" y="84" width="24" height="5" rx="2.5" fill="#fff"/><rect x="58" y="84" width="26" height="5" rx="2.5" fill="#00B765"/>
+    <rect x="30" y="94" width="12" height="5" rx="2.5" fill="#fff"/><rect x="46" y="94" width="38" height="5" rx="2.5" fill="#FF0080"/>
+  </g>
+</svg>
