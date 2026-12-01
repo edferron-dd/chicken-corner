@@ -13,10 +13,10 @@ REGISTRY="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$
 aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY"
 
 # 2) Build (linux/arm64, matches the Fargate task definitions) and push
-declare -A PROJECTS=( [web]=ChickenCorner.Web [order-processor]=ChickenCorner.OrderProcessor [loyalty]=ChickenCorner.Loyalty )
-for svc in "${!PROJECTS[@]}"; do
+for pair in web:ChickenCorner.Web order-processor:ChickenCorner.OrderProcessor loyalty:ChickenCorner.Loyalty; do
+  svc="${pair%%:*}"; project="${pair##*:}"
   img="$REGISTRY/chickencorner/$svc:$TAG"
-  docker build --platform linux/arm64 --build-arg PROJECT="${PROJECTS[$svc]}" -t "$img" .
+  docker build --platform linux/arm64 --build-arg PROJECT="$project" -t "$img" .
   docker push "$img"
 done
 
