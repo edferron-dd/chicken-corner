@@ -21,7 +21,7 @@ Place an order · order status (Created → Preparing → Completed → Delivere
 Contracts: `src/ChickenCorner.Messaging/Messages.cs`.
 
 ## AWS
-All resources are tagged `ts_owner`, `ts_purpose`, `ts_team` via provider `default_tags` (`infra/terraform/main.tf`), plus `propagate_tags` on ECS services. Stack: VPC, ALB, ECS Fargate (ARM64), ECR, RDS PostgreSQL 16, Amazon MQ RabbitMQ 3.13, Secrets Manager, CloudWatch Logs.
+All resources are tagged `ts_creator`, `ts_purpose`, `ts_team` via provider `default_tags` (`infra/terraform/main.tf`), plus `propagate_tags` on ECS services. Stack: VPC, ALB, ECS Fargate (ARM64), ECR, RDS PostgreSQL 16, Amazon MQ RabbitMQ 3.13, Secrets Manager, CloudWatch Logs.
 
 ```bash
 aws sso login --profile ec2-demo
