@@ -95,9 +95,9 @@ resource "aws_ecs_task_definition" "svc" {
   }
 
   container_definitions = jsonencode([{
-    name      = each.key
-    image     = "${aws_ecr_repository.svc[each.key].repository_url}:${var.image_tag}"
-    essential = true
+    name         = each.key
+    image        = "${aws_ecr_repository.svc[each.key].repository_url}:${var.image_tag}"
+    essential    = true
     portMappings = each.value.port == null ? [] : [{ containerPort = each.value.port, protocol = "tcp" }]
     environment  = local.common_env
     secrets      = local.common_secrets
