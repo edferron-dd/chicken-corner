@@ -44,7 +44,7 @@ resource "aws_iam_role_policy" "exec_secrets" {
     Statement = [{
       Effect   = "Allow"
       Action   = ["secretsmanager:GetSecretValue"]
-      Resource = [aws_secretsmanager_secret.db.arn, aws_secretsmanager_secret.mq.arn]
+      Resource = concat([aws_secretsmanager_secret.db.arn, aws_secretsmanager_secret.mq.arn], aws_secretsmanager_secret.dd_api_key[*].arn)
     }]
   })
 }
@@ -59,10 +59,10 @@ locals {
       project = "ChickenCorner.Web", cpu = 512, memory = 1024, port = 8080, count = 2
     }
     "order-processor" = {
-      project = "ChickenCorner.OrderProcessor", cpu = 256, memory = 512, port = null, count = 1 # single replica: in-memory scheduler
+      project = "ChickenCorner.OrderProcessor", cpu = 512, memory = 1024, port = null, count = 1 # single replica: in-memory scheduler
     }
     loyalty = {
-      project = "ChickenCorner.Loyalty", cpu = 256, memory = 512, port = null, count = 1
+      project = "ChickenCorner.Loyalty", cpu = 512, memory = 1024, port = null, count = 1
     }
   }
   common_env = [
@@ -72,7 +72,37 @@ locals {
     { name = "RabbitMq__Username", value = "chicken" },
     { name = "DOTNET_ENVIRONMENT", value = "Production" },
     { name = "ASPNETCORE_ENVIRONMENT", value = "Production" },
+    # Datadog unified service tagging; the tracer reports to the agent sidecar on localhost:8126.
+    { name = "DD_SERVICE", value = var.dd_service },
+    { name = "DD_ENV", value = var.dd_env },
+    { name = "DD_VERSION", value = var.dd_version },
+    { name = "DD_TAGS", value = "team:${var.dd_team}" },
+    { name = "DD_AGENT_HOST", value = "localhost" },
   ]
+  dd_agent_container = local.enable_datadog ? [{
+    name      = "datadog-agent"
+    image     = "public.ecr.aws/datadog/agent:latest"
+    essential = false
+    cpu       = 128
+    memory    = 256
+    environment = [
+      { name = "ECS_FARGATE", value = "true" },
+      { name = "DD_SITE", value = var.dd_site },
+      { name = "DD_APM_ENABLED", value = "true" },
+      { name = "DD_APM_NON_LOCAL_TRAFFIC", value = "false" },
+      { name = "DD_ENV", value = var.dd_env },
+      { name = "DD_TAGS", value = "team:${var.dd_team} service:${var.dd_service}" },
+    ]
+    secrets = [{ name = "DD_API_KEY", valueFrom = aws_secretsmanager_secret.dd_api_key[0].arn }]
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        awslogs-group         = aws_cloudwatch_log_group.ecs.name
+        awslogs-region        = var.region
+        awslogs-stream-prefix = "datadog-agent"
+      }
+    }
+  }] : []
   common_secrets = [
     { name = "RabbitMq__Password", valueFrom = aws_secretsmanager_secret.mq.arn },
     { name = "ConnectionStrings__Default", valueFrom = aws_secretsmanager_secret.db.arn },
@@ -94,10 +124,10 @@ resource "aws_ecs_task_definition" "svc" {
     cpu_architecture        = "ARM64"
   }
 
-  container_definitions = jsonencode([{
-    name      = each.key
-    image     = "${aws_ecr_repository.svc[each.key].repository_url}:${var.image_tag}"
-    essential = true
+  container_definitions = jsonencode(concat([{
+    name         = each.key
+    image        = "${aws_ecr_repository.svc[each.key].repository_url}:${var.image_tag}"
+    essential    = true
     portMappings = each.value.port == null ? [] : [{ containerPort = each.value.port, protocol = "tcp" }]
     environment  = local.common_env
     secrets      = local.common_secrets
@@ -109,7 +139,7 @@ resource "aws_ecs_task_definition" "svc" {
         awslogs-stream-prefix = each.key
       }
     }
-  }])
+  }], local.dd_agent_container))
 }
 
 resource "aws_lb" "web" {

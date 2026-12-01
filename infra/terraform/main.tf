@@ -28,6 +28,23 @@ variable "ts_team" { default = "psa" }
 variable "name" { default = "chickencorner" }
 variable "image_tag" { default = "latest" }
 
+# ---- Datadog (unified service tagging + agent sidecar) ----
+variable "dd_service" { default = "chicken-stop-demo" }
+variable "dd_env" { default = "demo" }
+variable "dd_version" { default = "1.0" }
+variable "dd_team" { default = "web" }
+variable "dd_site" { default = "datadoghq.com" }
+# Supply via TF_VAR_dd_api_key; never commit it. When empty, the agent sidecar is omitted.
+variable "dd_api_key" {
+  type      = string
+  default   = ""
+  sensitive = true
+}
+
+locals {
+  enable_datadog = var.dd_api_key != ""
+}
+
 data "aws_availability_zones" "available" { state = "available" }
 data "aws_caller_identity" "me" {}
 

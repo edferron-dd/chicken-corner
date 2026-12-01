@@ -74,3 +74,14 @@ resource "aws_secretsmanager_secret_version" "mq" {
   secret_id     = aws_secretsmanager_secret.mq.id
   secret_string = random_password.mq.result
 }
+
+resource "aws_secretsmanager_secret" "dd_api_key" {
+  count                   = local.enable_datadog ? 1 : 0
+  name                    = "${local.prefix}/dd-api-key"
+  recovery_window_in_days = 0
+}
+resource "aws_secretsmanager_secret_version" "dd_api_key" {
+  count         = local.enable_datadog ? 1 : 0
+  secret_id     = aws_secretsmanager_secret.dd_api_key[0].id
+  secret_string = var.dd_api_key
+}

@@ -31,3 +31,16 @@ Tear down: `terraform -chdir=infra/terraform destroy`.
 
 ## Run locally
 Postgres on :5432 (`postgres/postgres`, db `chickencorner`) and RabbitMQ on :5672, then `dotnet run` in each of the three `src/ChickenCorner.*` service folders. Shorten the order timers with `Order__SecondsToPreparing=4` etc.
+
+## Observability (Datadog APM)
+Automatic instrumentation via the Datadog .NET tracer (`Datadog.Trace.Bundle`) wired in the `Dockerfile` with the CLR profiler env vars. No code changes. Each ECS task runs a `datadog-agent` sidecar that receives traces on `localhost:8126`.
+
+Unified service tags on every service (set in `infra/terraform/ecs.tf`, overridable via variables):
+`service:chicken-stop-demo`, `env:demo`, `version:1.0`, `team:web`.
+
+The agent sidecar is only added when an API key is supplied (never commit it):
+```bash
+export TF_VAR_dd_api_key=<your Datadog API key>   # optional: TF_VAR_dd_site (default datadoghq.com)
+./scripts/deploy.sh
+```
+Note: all three services share the one `service` name, per the requested tags.
