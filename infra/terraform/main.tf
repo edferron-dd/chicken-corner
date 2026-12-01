@@ -29,6 +29,7 @@ variable "name" { default = "chickencorner" }
 variable "image_tag" { default = "latest" }
 
 # Who may reach the ALB on port 80. Open 0.0.0.0/0 is auto-revoked by an account guardrail.
+variable "allow_datadog_synthetics" { default = true }
 variable "alb_ingress_cidrs" { default = ["10.0.0.0/8"] }
 
 # ---- Datadog (unified service tagging + agent sidecar) ----

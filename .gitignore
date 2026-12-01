@@ -3,3 +3,4 @@ obj/
 infra/terraform/.terraform/
 infra/terraform/*.tfstate*
 infra/terraform/*.tfvars
+.DS_Store

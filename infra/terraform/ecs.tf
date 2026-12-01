@@ -145,7 +145,7 @@ resource "aws_ecs_task_definition" "svc" {
 resource "aws_lb" "web" {
   name               = "${local.prefix}-alb"
   load_balancer_type = "application"
-  security_groups    = [aws_security_group.alb.id]
+  security_groups    = concat([aws_security_group.alb.id], aws_security_group.alb_synthetics[*].id)
   subnets            = aws_subnet.public[*].id
 }
 

@@ -90,3 +90,29 @@ resource "aws_security_group" "data" {
   }
   tags = { Name = "${local.prefix}-data" }
 }
+
+# ---- Datadog Synthetics public locations ----
+# Snapshot of https://ip-ranges.datadoghq.com/synthetics.json (refresh periodically).
+# A security group holds 60 inbound rules by default, so the ranges are split
+# across several SGs that are all attached to the ALB (an ALB can have up to 5).
+# Only /32 ranges are used: an account guardrail (role security-config-enforce)
+# revokes any wider ingress CIDR within seconds, so /29 blocks would just drift.
+locals {
+  synthetics_cidrs  = [for c in jsondecode(file("${path.module}/synthetics-ip-ranges.json")).synthetics.prefixes_ipv4 : c if endswith(c, "/32")]
+  synthetics_chunks = chunklist(local.synthetics_cidrs, 50)
+}
+
+resource "aws_security_group" "alb_synthetics" {
+  count       = var.allow_datadog_synthetics ? length(local.synthetics_chunks) : 0
+  name        = "${local.prefix}-alb-synthetics-${count.index}"
+  description = "HTTP from Datadog Synthetics public locations (part ${count.index + 1})"
+  vpc_id      = aws_vpc.main.id
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = local.synthetics_chunks[count.index]
+    description = "Datadog Synthetics"
+  }
+  tags = { Name = "${local.prefix}-alb-synthetics-${count.index}" }
+}
