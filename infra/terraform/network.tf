@@ -42,7 +42,7 @@ resource "aws_security_group" "alb" {
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = var.alb_ingress_cidrs
+    cidr_blocks = concat(var.alb_ingress_cidrs, [for e in aws_eip.private_location : "${e.public_ip}/32"])
   }
   egress {
     from_port   = 0
