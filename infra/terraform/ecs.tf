@@ -124,11 +124,7 @@ resource "aws_ecs_task_definition" "svc" {
     cpu_architecture        = "ARM64"
   }
 
-<<<<<<< HEAD
   container_definitions = jsonencode(concat([{
-=======
-  container_definitions = jsonencode([{
->>>>>>> main
     name         = each.key
     image        = "${aws_ecr_repository.svc[each.key].repository_url}:${var.image_tag}"
     essential    = true
