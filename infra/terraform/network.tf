@@ -116,3 +116,47 @@ resource "aws_security_group" "alb_synthetics" {
   }
   tags = { Name = "${local.prefix}-alb-synthetics-${count.index}" }
 }
+
+# ---- VPC flow logs (rejected traffic only) ----
+# Shows source IPs that security groups block, e.g. Datadog Synthetics locations.
+resource "aws_cloudwatch_log_group" "flow" {
+  name              = "/vpc/${local.prefix}/flow-rejects"
+  retention_in_days = 7
+}
+
+data "aws_iam_policy_document" "flow_assume" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["vpc-flow-logs.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "flow" {
+  name               = "${local.prefix}-vpc-flow-logs"
+  assume_role_policy = data.aws_iam_policy_document.flow_assume.json
+}
+
+resource "aws_iam_role_policy" "flow" {
+  role = aws_iam_role.flow.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"]
+      Resource = "${aws_cloudwatch_log_group.flow.arn}:*"
+    }]
+  })
+}
+
+resource "aws_flow_log" "rejects" {
+  vpc_id                   = aws_vpc.main.id
+  traffic_type             = "REJECT"
+  log_destination_type     = "cloud-watch-logs"
+  log_destination          = aws_cloudwatch_log_group.flow.arn
+  iam_role_arn             = aws_iam_role.flow.arn
+  max_aggregation_interval = 60
+  tags                     = { Name = "${local.prefix}-flow-rejects" }
+}
