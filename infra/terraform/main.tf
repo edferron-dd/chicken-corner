@@ -13,7 +13,7 @@ provider "aws" {
   # Required tags: applied to every taggable resource created by this stack.
   default_tags {
     tags = {
-      ts_owner   = var.ts_owner
+      ts_creator = var.ts_creator
       ts_purpose = var.ts_purpose
       ts_team    = var.ts_team
     }
@@ -22,11 +22,14 @@ provider "aws" {
 
 variable "region" { default = "us-east-1" }
 variable "aws_profile" { default = "ec2-demo" }
-variable "ts_owner" { default = "ed.ferron@datadoghq.com" }
+variable "ts_creator" { default = "ed.ferron@datadoghq.com" }
 variable "ts_purpose" { default = "customer_demo" }
 variable "ts_team" { default = "psa" }
 variable "name" { default = "chickencorner" }
 variable "image_tag" { default = "latest" }
+
+# Who may reach the ALB on port 80. Open 0.0.0.0/0 is auto-revoked by an account guardrail.
+variable "alb_ingress_cidrs" { default = ["10.0.0.0/8"] }
 
 # ---- Datadog (unified service tagging + agent sidecar) ----
 variable "dd_service" { default = "chicken-stop-demo" }

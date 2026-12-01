@@ -38,7 +38,7 @@ resource "aws_mq_broker" "rabbit" {
   broker_name                = "${local.prefix}-rabbit"
   engine_type                = "RabbitMQ"
   engine_version             = "3.13"
-  host_instance_type         = "mq.t3.micro"
+  host_instance_type         = "mq.m7g.medium"
   deployment_mode            = "SINGLE_INSTANCE"
   publicly_accessible        = false
   auto_minor_version_upgrade = true
