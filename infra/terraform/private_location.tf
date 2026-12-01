@@ -118,7 +118,8 @@ resource "aws_instance" "private_location" {
     aws secretsmanager get-secret-value --region ${var.region} \
       --secret-id ${aws_secretsmanager_secret.private_location[0].arn} \
       --query SecretString --output text > /etc/datadog/synthetics-check-runner.json
-    chmod 600 /etc/datadog/synthetics-check-runner.json
+    # the worker container runs as a non-root user and must be able to read the file
+    chmod 644 /etc/datadog/synthetics-check-runner.json
     docker run -d --restart unless-stopped --name ecomm-demo-private-location \
       -v /etc/datadog/synthetics-check-runner.json:/etc/datadog/synthetics-check-runner.json:ro \
       gcr.io/datadoghq/synthetics-private-location-worker:latest
